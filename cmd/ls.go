@@ -1,6 +1,3 @@
-/*
-Copyright © 2026 NAME HERE <EMAIL ADDRESS>
-*/
 package cmd
 
 import (
@@ -16,7 +13,7 @@ import (
 
 // lsCmd represents the ls command
 var lsCmd = &cobra.Command{
-	Use:   "ls [path]",
+	Use:   "ls [path] [OPTIONS]",
 	Short: "List directory contents",
 	Long: `List files and directories in the specified path and defaulting 
 	to the cwd.`,
@@ -50,14 +47,28 @@ var lsCmd = &cobra.Command{
 				typeIndicator = "d"
 				name = strings.Join([]string{name, "/"}, "")
 			}
-			// fmt.Fprintf(os.Stdout, "%s %10s  %s\n", typeIndicator /* fileops.FormatSize(f.Size) */, f.Size, f.Name)
-			_, _ = fmt.Fprintf(os.Stdout, "%s  %s\n", typeIndicator, name)
+			if f.IsHidden() {
+				showHidden, err := cmd.Flags().GetBool("all")
+				if err != nil {
+					return err
+				}
+				if showHidden {
+					_, _ = fmt.Fprintf(os.Stdout, "%s  %s\n", typeIndicator, name)
+				}
+			} else {
+				_, _ = fmt.Fprintf(os.Stdout, "%s  %s\n", typeIndicator, name)
+			}
 		}
 		return nil
 	},
 }
 
 func init() {
+	lsCmd.Flags().BoolP("all", "a", false,
+		`
+		mngfiles ls [path] [--all, -a]
+		                     list all files; doesn't ignore hidden files
+		`)
 	rootCmd.AddCommand(lsCmd)
 
 	// Here you will define your flags and configuration settings.

@@ -1,6 +1,8 @@
 package service
 
-import "go-manage-files/internal/fileops"
+import (
+	"go-manage-files/internal/fileops"
+)
 
 type FileService struct{}
 
