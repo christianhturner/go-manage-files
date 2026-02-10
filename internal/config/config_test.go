@@ -29,16 +29,28 @@ func NewConfig(configDir, configFileName, fileType string) *Config {
 	}
 }
 
-func (cfg Config) GetViper() *viper.Viper {
+func (cfg *Config) GetViper() *viper.Viper {
 	return cfg.viper
 }
 
-func (cfg Config) GetConfigDirName() string {
+func (cfg *Config) GetConfigDirName() string {
 	return cfg.configDir
 }
 
-func (cfg Config) GetConfigBaseName() string {
+func (cfg *Config) GetConfigBaseName() string {
 	return cfg.configFileName
+}
+
+func (cfg *Config) SetConfigDirName(configDir string) {
+	cfg.configDir = configDir
+}
+
+func (cfg *Config) SetConfigFileType(configFileType string) {
+	cfg.fileType = configFileType
+}
+
+func (cfg *Config) SetConfigBaseName(configBaseName string) {
+	cfg.configFileName = configBaseName
 }
 
 // Workspace represents a configured workspace with local and remote paths.
@@ -68,7 +80,7 @@ func TestIsInitialized(t *testing.T) {
 			userConfigDir: func() string {
 				tmpDir := t.TempDir()
 				cfg := NewConfig(".go-manage-files", "config", "json")
-				config.InitializeConfig[Config](cfg, tmpDir, "json")
+				_ = config.InitializeConfig(&cfg, tmpDir, "json")
 				return tmpDir
 			}(),
 			want:    true,
@@ -117,7 +129,7 @@ func TestInitializeConfig(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			cfg := NewConfig(".go-manage-files", "config", tt.fileType)
-			gotErr := config.InitializeConfig(cfg, tt.userConfigDir, tt.fileType)
+			gotErr := config.InitializeConfig(&cfg, tt.userConfigDir, tt.fileType)
 			if gotErr != nil {
 				if !tt.wantErr {
 					t.Errorf("InitializeConfig() failed: %v", gotErr)
@@ -141,25 +153,23 @@ func TestLoad(t *testing.T) {
 	tests := []struct {
 		name          string
 		userConfigDir func() (string, *Config)
-		want          config.Config
 		wantErr       bool
 	}{
 		{
 			name: "load existing config",
 			userConfigDir: func() (string, *Config) {
 				tmpDir := t.TempDir()
-				cfg := NewConfig("go-manage-files", "config", "json")
-				_ = config.InitializeConfig(cfg, tmpDir, "json")
+				cfg := NewConfig(".go-manage-files", "config", "json")
+				_ = config.InitializeConfig(&cfg, tmpDir, "json")
 				return tmpDir, cfg
 			},
-			want:    &Config{Workspaces: []Workspace{}},
 			wantErr: false,
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			userConfigDir, cfg := tt.userConfigDir()
-			got, gotErr := config.Load(cfg, userConfigDir)
+			gotErr := config.Load(&cfg, userConfigDir)
 			if gotErr != nil {
 				if !tt.wantErr {
 					t.Errorf("Load() failed: %v", gotErr)
@@ -169,8 +179,9 @@ func TestLoad(t *testing.T) {
 			if tt.wantErr {
 				t.Fatal("Load() succeeded unexpectedly")
 			}
-			if got == nil && tt.want != nil {
-				t.Errorf("Load() = nil, want %v", tt.want)
+			// Verify config was loaded by checking it has expected structure
+			if cfg.Workspaces == nil {
+				t.Error("Load() did not populate Workspaces field")
 			}
 		})
 	}

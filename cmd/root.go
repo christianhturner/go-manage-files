@@ -1,16 +1,20 @@
 /*
 Copyright © 2026 NAME HERE <EMAIL ADDRESS>
-
 */
 package cmd
 
 import (
+	"fmt"
 	"os"
+	"path/filepath"
+	"runtime"
+
+	"go-manage-files/internal/service"
+	cfgsvc "go-manage-files/internal/service/config"
+	"go-manage-files/internal/tui"
 
 	"github.com/spf13/cobra"
 )
-
-
 
 // rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
@@ -37,6 +41,41 @@ func Execute() {
 }
 
 func init() {
+	var userConfigDir string
+	if runtime.GOOS == "darwin" {
+		userHomeDir, err := os.UserHomeDir()
+		if err != nil {
+			fmt.Printf("error initializing: %v", err)
+			os.Exit(1)
+		}
+		userConfigDir = filepath.Join(userHomeDir, ".config")
+	} else {
+		configDir, err := os.UserConfigDir()
+		if err != nil {
+			fmt.Printf("error initializing: %v", err)
+			os.Exit(1)
+		}
+		userConfigDir = configDir
+	}
+
+	opt, err := cfgsvc.WithConfigFileTypePrompt(tui.PromptConfigFileType)
+	if err != nil {
+		fmt.Printf("error initializing: %v", err)
+		os.Exit(1)
+	}
+
+	configSvc, err := cfgsvc.NewConfigService(
+		userConfigDir,
+		".go-manage-files",
+		"config",
+		opt,
+	)
+	if err != nil {
+		fmt.Printf("error initializing: %v", err)
+		os.Exit(1)
+	}
+	service.InitConfigServiceStore(configSvc)
+
 	// Here you will define your flags and configuration settings.
 	// Cobra supports persistent flags, which, if defined here,
 	// will be global for your application.
@@ -47,5 +86,3 @@ func init() {
 	// when this action is called directly.
 	rootCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
 }
-
-

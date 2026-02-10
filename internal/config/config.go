@@ -4,9 +4,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/spf13/viper"
 )
+
+var ConfigSupportedFileTypes []string = []string{"json", "yaml", "yml"}
 
 // Config interface defines the contract for configuration implementations.
 // Types implementing this interface can use the generic config functions
@@ -15,6 +18,9 @@ type Config interface {
 	GetViper() *viper.Viper
 	GetConfigDirName() string
 	GetConfigBaseName() string
+	SetConfigDirName(string)
+	SetConfigBaseName(string)
+	SetConfigFileType(string)
 }
 
 // IsInitialized checks if the config directory exists and contains a supported config file.
@@ -53,8 +59,7 @@ func IsInitialized(configDir, fileName string) (bool, error) {
 	}
 
 	// Check if any supported config file exists with "config" base name
-	supportedTypes := []string{"json", "yaml", "yml"}
-	for _, fileType := range supportedTypes {
+	for _, fileType := range ConfigSupportedFileTypes {
 		configPath := filepath.Join(configDir, fileName+"."+fileType)
 		exists, err := configFileExists(configPath)
 		if err != nil {
@@ -140,23 +145,56 @@ func InitializeConfig[T Config](cfg *T, userConfigDir, fileType string) error {
 //	    log.Fatalf("Failed to load config: %v", err)
 //	}
 //	// Use loadedCfg.Workspaces, etc.
-func Load[T Config](cfg *T, userConfigDir string) (*T, error) {
+func Load[T Config](cfg *T, userConfigDir string) error {
 	appConfigDir := configDirAbsPath(cfg, userConfigDir)
 
 	fileType, err := detectConfigFileType(cfg, appConfigDir)
 	if err != nil {
-		return nil, err
+		return nil
 	}
 
 	configPath := configFileAbsPath(cfg, appConfigDir, fileType)
 
 	if err := loadConfig(cfg, configPath); err != nil {
-		return nil, err
+		return err
 	}
 	if err := (*cfg).GetViper().Unmarshal(&cfg); err != nil {
-		return nil, fmt.Errorf("unmarshaling config: %w", err)
+		return fmt.Errorf("unmarshaling config: %w", err)
 	}
-	return cfg, nil
+
+	(*cfg).SetConfigFileType(fileType)
+	return nil
+}
+
+// CheckIsSupportedFileType takes the filetype value used for creating and loading
+// configs, and ensures that the config service is setup to handle the fileType.
+// Checks against the ConfigSupportedFileTypes var in the config package,
+// which is used for all other filetype checks.
+//
+// Parameters:
+//   - fileType: string value representing the file extension for a config file
+//     (e.g., "json", "yaml", "yml")
+//
+// Returns:
+//   - bool: true if supported and false if not
+//
+// Example:
+//
+//	func newConfig(configDir, configBaseName, configFileType string) (*Config, error) {
+//		if !config.CheckIsSupportedFiletype(configFileType) {
+//			return nil, fmt.Errorf("filetype %s is not supported", configFileType)
+//		}
+//
+//		return &Config{
+//			viper: viper.New(),
+//			configDir: configDir,
+//			configBaseName: configBaseName,
+//			configFileType string
+//			// config types if appropriate
+//		}, nil
+//	}
+func CheckIsSupportedFileType(fileType string) bool {
+	return slices.Contains(ConfigSupportedFileTypes, fileType)
 }
 
 // configDirAbsPath returns the absolute path to the app config directory.
