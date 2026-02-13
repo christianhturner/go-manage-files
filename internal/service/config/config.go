@@ -25,7 +25,18 @@ func (cfg *ApplicationConfig) mergeInNewConfig(newCfg *ApplicationConfig) error 
 	if err != nil {
 		return fmt.Errorf("error reading config with viper: %w", err)
 	}
+	return nil
+}
 
+func (cfg *ApplicationConfig) readConfig(newCfg *ApplicationConfig) error {
+	cfgReader, err := configDecoder(cfg.configFileType, newCfg)
+	if err != nil {
+		return fmt.Errorf("error decoding config when trying to read: %w", err)
+	}
+	err = cfg.viper.ReadConfig(bytes.NewBuffer(cfgReader))
+	if err != nil {
+		return fmt.Errorf("error reading config with viper: %w", err)
+	}
 	return nil
 }
 

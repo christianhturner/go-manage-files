@@ -11,10 +11,57 @@ import (
 
 var ConfigSupportedFileTypes []string = []string{"json", "yaml", "yml"}
 
-// Config interface defines the contract for configuration implementations.
+// // Desired useage
+// // cfgStore := ConfigStore
+// // config: Config  := cfgStore.getConfig("someConfig")
+// // This should resolve the config struct that you can make changes to
+// // before calling config.Write which will write the config in that moment
+// //
+//
+// type Config interface {
+// 	// Write() error
+// 	Viper() *viper.Viper
+// }
+//
+// type TestConfig struct{}
+//
+// func Initialize[T Config](cfg T, cfgName, filetype string, cfgPaths []string) (*T, error) {
+// 	v := cfg.Viper()
+// 	v.SetConfigName(cfgName)
+//
+// 	for _, path := range cfgPaths {
+// 		v.AddConfigPath(path)
+// 	}
+//
+// 	rawCfg, err := configDecoder(filetype, cfg)
+// 	if err != nil {
+// 		return nil, fmt.Errorf("error decoding struct into config %w", err)
+// 	}
+//
+// 	err = v.MergeConfig(bytes.NewBuffer(rawCfg))
+// 	if err != nil {
+// 		return nil, fmt.Errorf("error merging config into viper %w", err)
+// 	}
+//
+// 	err = v.WriteConfig()
+// 	if err != nil {
+// 		return nil, fmt.Errorf("error writing config %w", err)
+// 	}
+// 	return &cfg, nil
+// }
+//
+// func LoadV2[T Config](cfg T) (*T, error) {
+// 	v := cfg.Viper()
+// 	if err := v.Unmarshal(cfg); err != nil {
+// 		return nil, fmt.Errorf("error unmarshalling config %w", err)
+// 	}
+// 	return &cfg, nil
+// }
+
+// ConfigLegacy interface defines the contract for configuration implementations.
 // Types implementing this interface can use the generic config functions
 // for initialization, loading, and persistence.
-type Config interface {
+type ConfigLegacy interface {
 	GetViper() *viper.Viper
 	GetConfigDirName() string
 	GetConfigBaseName() string
@@ -96,7 +143,7 @@ func IsInitialized(configDir, fileName string) (bool, error) {
 //	if err := config.InitializeConfig(cfg, userConfigDir, "json"); err != nil {
 //	    log.Fatalf("Failed to initialize config: %v", err)
 //	}
-func InitializeConfig[T Config](cfg *T, userConfigDir, fileType string) error {
+func InitializeConfig[T ConfigLegacy](cfg *T, userConfigDir, fileType string) error {
 	appConfigDir := configDirAbsPath(cfg, userConfigDir)
 
 	dirExists, err := configDirExists(appConfigDir)
@@ -145,7 +192,7 @@ func InitializeConfig[T Config](cfg *T, userConfigDir, fileType string) error {
 //	    log.Fatalf("Failed to load config: %v", err)
 //	}
 //	// Use loadedCfg.Workspaces, etc.
-func Load[T Config](cfg *T, userConfigDir string) error {
+func Load[T ConfigLegacy](cfg *T, userConfigDir string) error {
 	appConfigDir := configDirAbsPath(cfg, userConfigDir)
 
 	fileType, err := detectConfigFileType(cfg, appConfigDir)
@@ -204,7 +251,7 @@ func CheckIsSupportedFileType(fileType string) bool {
 //   - userConfigDir: OS-specific user config directory
 //
 // Returns the full path by joining userConfigDir with the config's directory name.
-func configDirAbsPath[T Config](cfg *T, userConfigDir string) string {
+func configDirAbsPath[T ConfigLegacy](cfg *T, userConfigDir string) string {
 	return filepath.Join(userConfigDir, (*cfg).GetConfigDirName())
 }
 
@@ -216,7 +263,7 @@ func configDirAbsPath[T Config](cfg *T, userConfigDir string) string {
 //   - fileType: config file extension without the dot
 //
 // Returns the full path to the config file.
-func configFileAbsPath[T Config](cfg *T, appConfigDir, fileType string) string {
+func configFileAbsPath[T ConfigLegacy](cfg *T, appConfigDir, fileType string) string {
 	return filepath.Join(appConfigDir, (*cfg).GetConfigBaseName()+"."+fileType)
 }
 
@@ -228,7 +275,7 @@ func configFileAbsPath[T Config](cfg *T, appConfigDir, fileType string) string {
 //   - appConfigDir: absolute path to the app config directory
 //
 // Returns the detected file type ("json", "yaml", or "yml") or error if none found.
-func detectConfigFileType[T Config](cfg *T, appConfigDir string) (string, error) {
+func detectConfigFileType[T ConfigLegacy](cfg *T, appConfigDir string) (string, error) {
 	supportedTypes := []string{"json", "yaml", "yml"}
 
 	for _, fileType := range supportedTypes {
@@ -270,7 +317,7 @@ func configDirExists(appConfigDir string) (bool, error) {
 //   - configFilePath: absolute path to the config file
 //
 // Returns error if config file cannot be read.
-func loadConfig[T Config](cfg *T, configFilePath string) error {
+func loadConfig[T ConfigLegacy](cfg *T, configFilePath string) error {
 	v := (*cfg).GetViper()
 	v.SetConfigFile(configFilePath)
 
@@ -316,7 +363,7 @@ func configFileExists(configFilePath string) (bool, error) {
 //   - fileType: config file extension ("json", "yaml", or "yml")
 //
 // Returns error if file creation fails.
-func createConfigFile[T Config](cfg *T, appConfigDir, fileType string) error {
+func createConfigFile[T ConfigLegacy](cfg *T, appConfigDir, fileType string) error {
 	v := (*cfg).GetViper()
 	v.SetConfigName((*cfg).GetConfigBaseName())
 	v.SetConfigType(fileType)

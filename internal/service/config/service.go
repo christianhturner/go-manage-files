@@ -17,6 +17,10 @@ func (cfg ApplicationConfigService) MergeInNewConfig(newCfg *ApplicationConfig) 
 	return cfg.applicationConfig.mergeInNewConfig(newCfg)
 }
 
+func (cfg ApplicationConfigService) ReadConfig(newCfg *ApplicationConfig) error {
+	return cfg.applicationConfig.readConfig(newCfg)
+}
+
 type ConfigServiceOption func(*ApplicationConfig)
 
 func WithConfigFileTypeFlag(fileType string) (ConfigServiceOption, error) {
