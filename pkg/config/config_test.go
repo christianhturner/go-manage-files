@@ -1,4 +1,4 @@
-package configv2_test
+package config_test
 
 import (
 	"os"
@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"go-manage-files/internal/configv2"
+	"go-manage-files/internal/config"
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
@@ -41,8 +41,8 @@ func Test_ConfigBuilder(t *testing.T) {
 	tests := []struct {
 		name        string
 		fileExt     string
-		cfg         configv2.Config
-		want        configv2.Config
+		cfg         config.Config
+		want        config.Config
 		setupFile   func(string) error
 		noFilepath  bool
 		wantErr     bool
@@ -121,7 +121,7 @@ func Test_ConfigBuilder(t *testing.T) {
 				},
 			},
 			setupFile: func(path string) error {
-				return os.WriteFile(path, []byte(`{"name":"existing","someMap":{"loaded":true}}`), 0644)
+				return os.WriteFile(path, []byte(`{"name":"existing","someMap":{"loaded":true}}`), 0o644)
 			},
 		},
 		{
@@ -137,7 +137,7 @@ func Test_ConfigBuilder(t *testing.T) {
 				},
 			},
 			setupFile: func(path string) error {
-				return os.WriteFile(path, []byte("name: from-yaml\nsomeMap:\n  yaml: true\n"), 0644)
+				return os.WriteFile(path, []byte("name: from-yaml\nsomeMap:\n  yaml: true\n"), 0o644)
 			},
 		},
 		{
@@ -153,7 +153,7 @@ func Test_ConfigBuilder(t *testing.T) {
 				},
 			},
 			setupFile: func(path string) error {
-				return os.WriteFile(path, []byte("name = \"from-toml\"\n[someMap]\ntoml = true\n"), 0644)
+				return os.WriteFile(path, []byte("name = \"from-toml\"\n[someMap]\ntoml = true\n"), 0o644)
 			},
 		},
 		{
@@ -242,7 +242,7 @@ func Test_ConfigBuilder(t *testing.T) {
 			fileExt: "json",
 			cfg:     &TestConfig{viper: viper.New()},
 			setupFile: func(path string) error {
-				return os.WriteFile(path, []byte(`{"name": invalid json`), 0644)
+				return os.WriteFile(path, []byte(`{"name": invalid json`), 0o644)
 			},
 			wantErr: true,
 		},
@@ -251,7 +251,7 @@ func Test_ConfigBuilder(t *testing.T) {
 			fileExt: "yaml",
 			cfg:     &TestConfig{viper: viper.New()},
 			setupFile: func(path string) error {
-				return os.WriteFile(path, []byte("name: [\n  invalid\nyaml"), 0644)
+				return os.WriteFile(path, []byte("name: [\n  invalid\nyaml"), 0o644)
 			},
 			wantErr: true,
 		},
@@ -267,7 +267,7 @@ func Test_ConfigBuilder(t *testing.T) {
 			},
 			setupFile: func(path string) error {
 				t.Setenv("TEST_NAME", "from-env")
-				return os.WriteFile(path, []byte(`{"name":"default"}`), 0644)
+				return os.WriteFile(path, []byte(`{"name":"default"}`), 0o644)
 			},
 		},
 		{
@@ -282,7 +282,7 @@ func Test_ConfigBuilder(t *testing.T) {
 			},
 			setupFile: func(path string) error {
 				t.Setenv("NAME", "env-value")
-				return os.WriteFile(path, []byte(`{"name":"default"}`), 0644)
+				return os.WriteFile(path, []byte(`{"name":"default"}`), 0o644)
 			},
 		},
 	}
@@ -298,7 +298,7 @@ func Test_ConfigBuilder(t *testing.T) {
 				}
 			}
 
-			builder := configv2.NewBuilder(tt.cfg)
+			builder := config.NewBuilder(tt.cfg)
 			if !tt.noFilepath {
 				builder = builder.WithFile(cfgPath)
 			}
@@ -353,16 +353,15 @@ func Test_ConfigBuilder_Watch(t *testing.T) {
 			changeCalled <- true
 		}
 
-		err := configv2.NewBuilder(cfg).
+		err := config.NewBuilder(cfg).
 			WithFile(cfgPath).
 			WithWatch(onChange).
 			Build()
-
 		if err != nil {
 			t.Fatalf("Build() error = %v", err)
 		}
 
-		os.WriteFile(cfgPath, []byte(`{"name":"changed"}`), 0644)
+		os.WriteFile(cfgPath, []byte(`{"name":"changed"}`), 0o644)
 
 		select {
 		case <-changeCalled:
@@ -384,17 +383,16 @@ func Test_ConfigBuilder_Watch(t *testing.T) {
 
 		reloadComplete := make(chan bool, 1)
 		onChange := func() {
-			if err := configv2.Load(cfg); err != nil {
+			if err := config.Load(cfg); err != nil {
 				t.Errorf("failed to load on change: %v", err)
 			}
 			reloadComplete <- true
 		}
 
-		err := configv2.NewBuilder(cfg).
+		err := config.NewBuilder(cfg).
 			WithFile(cfgPath).
 			WithWatch(onChange).
 			Build()
-
 		if err != nil {
 			t.Fatalf("Build() error = %v", err)
 		}
@@ -403,7 +401,7 @@ func Test_ConfigBuilder_Watch(t *testing.T) {
 			t.Errorf("initial Name = %q, want %q", cfg.Name, "initial")
 		}
 
-		os.WriteFile(cfgPath, []byte(`{"name":"updated","someMap":{"key":"new-value","added":"field"}}`), 0644)
+		os.WriteFile(cfgPath, []byte(`{"name":"updated","someMap":{"key":"new-value","added":"field"}}`), 0o644)
 
 		select {
 		case <-reloadComplete:

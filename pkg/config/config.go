@@ -1,4 +1,4 @@
-// Package configv2 provides a type-safe configuration management system using generics.
+// Package config provides a type-safe configuration management system using generics.
 //
 // This package simplifies configuration file handling by combining struct-based type safety
 // with Viper's flexible file format support (JSON, YAML, TOML).
@@ -35,14 +35,14 @@
 //	    Timeout: 30,
 //	}
 //
-//	err := configv2.NewBuilder(cfg).
+//	err := config.NewBuilder(cfg).
 //	    WithFile("/path/to/config.json").
 //	    Build()
 //
 // Modify and persist changes:
 //
 //	cfg.Timeout = 60
-//	err := configv2.Write(cfg)
+//	err := config.Write(cfg)
 //
 // # File Format Detection
 //
@@ -52,7 +52,7 @@
 //   - .toml → TOML
 //
 // The filepath provided to WithFile() must include the extension.
-package configv2
+package config
 
 import (
 	"bytes"
@@ -226,7 +226,7 @@ func (b *builder[T]) WithAutomaticEnv() *builder[T] {
 //
 //	cfg := &AppConfig{v: viper.New()}
 //	builder.WithWatch(func() {
-//	    if err := configv2.Load(cfg); err != nil {
+//	    if err := config.Load(cfg); err != nil {
 //	        log.Printf("failed to reload config: %v", err)
 //	    }
 //	    log.Println("Config reloaded")

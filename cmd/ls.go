@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"go-manage-files/internal/service"
+	"go-manage-files/internal/store"
 
 	"github.com/spf13/cobra"
 )
@@ -22,7 +22,7 @@ var lsCmd = &cobra.Command{
 	mngfiles ls [default:cwd]`,
 	Args: cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		svc := service.NewFileService()
+		svc := store.NewFileService()
 		path := "."
 		if len(args) > 0 {
 			path = args[0]

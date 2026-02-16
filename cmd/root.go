@@ -9,9 +9,7 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"go-manage-files/internal/service"
-	cfgsvc "go-manage-files/internal/service/config"
-	"go-manage-files/internal/tui"
+	"go-manage-files/internal/config"
 
 	"github.com/spf13/cobra"
 )
@@ -58,23 +56,17 @@ func init() {
 		userConfigDir = configDir
 	}
 
-	opt, err := cfgsvc.WithConfigFileTypePrompt(tui.PromptConfigFileType)
-	if err != nil {
-		fmt.Printf("error initializing: %v", err)
+	configPath := filepath.Join(userConfigDir, "go-manage-files", "config.json")
+	configDir := filepath.Join(userConfigDir, "go-manage-files")
+	if err := os.MkdirAll(configDir, 0o755); err != nil {
+		fmt.Printf("error creating directories: %v", err)
 		os.Exit(1)
 	}
 
-	configSvc, err := cfgsvc.NewConfigService(
-		userConfigDir,
-		".go-manage-files",
-		"config",
-		opt,
-	)
-	if err != nil {
-		fmt.Printf("error initializing: %v", err)
+	if err := config.Init(configPath); err != nil {
+		fmt.Printf("error initializing config: %v", err)
 		os.Exit(1)
 	}
-	service.InitConfigServiceStore(configSvc)
 
 	// Here you will define your flags and configuration settings.
 	// Cobra supports persistent flags, which, if defined here,
