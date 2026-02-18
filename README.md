@@ -1,10 +1,15 @@
 # GoManageFiles (mngfiles)
 
+## Rsources
+
+<https://medium.com/@yashbatra11111/10-golang-tricks-that-made-me-a-10x-developer-ee4cd358048b>
+
 A command-line and TUI file manager written in Go with support for local file operations, SSH/SFTP server, and workspace management.
 
 ## Features
 
 ### File Operations
+
 - **List**: Browse directories with formatted output
 - **Copy/Move**: Copy or move files and directories (recursive)
 - **Delete**: Remove files and directories
@@ -15,21 +20,25 @@ A command-line and TUI file manager written in Go with support for local file op
 - **Batch Operations**: Perform operations on multiple files at once
 
 ### Workspace Management
+
 - Configure workspaces with local and remote paths
 - Gitignore-style ignore patterns
 - Store workspace configurations in `~/.mngfiles/config.yaml`
 
 ### SSH/SFTP Server
+
 - Built-in SSH server with SFTP support
 - Host key generation and management
 - Serve directories over SSH/SFTP
 
 ### File Watching
+
 - Monitor directories for changes
 - Support for ignore patterns
 - Debouncing to avoid duplicate events
 
 ### TUI (Terminal User Interface)
+
 - Interactive file browser
 - Keyboard navigation
 - Built with Bubble Tea
@@ -176,6 +185,7 @@ go test ./internal/sync/watcher/... -v
 ## Development Status
 
 ### Completed
+
 - ✅ Full CLI file operations
 - ✅ Configuration management with workspaces
 - ✅ File watching with ignore patterns
@@ -185,6 +195,7 @@ go test ./internal/sync/watcher/... -v
 - ✅ 30+ unit tests
 
 ### Future Enhancements
+
 - Full bidirectional sync implementation
 - Delta encoding for efficient file transfer
 - Conflict resolution with versioning

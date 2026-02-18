@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"go-manage-files/internal/config"
+	"go-manage-files/pkg/config"
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
@@ -303,9 +303,10 @@ func Test_ConfigBuilder(t *testing.T) {
 				builder = builder.WithFile(cfgPath)
 			}
 
-			if tt.name == "env var override with prefix" {
+			switch tt.name {
+			case "env var override with prefix":
 				builder = builder.WithEnvPrefix("TEST").WithAutomaticEnv()
-			} else if tt.name == "automatic env without prefix" {
+			case "automatic env without prefix":
 				builder = builder.WithAutomaticEnv()
 			}
 
@@ -361,7 +362,7 @@ func Test_ConfigBuilder_Watch(t *testing.T) {
 			t.Fatalf("Build() error = %v", err)
 		}
 
-		os.WriteFile(cfgPath, []byte(`{"name":"changed"}`), 0o644)
+		_ = os.WriteFile(cfgPath, []byte(`{"name":"changed"}`), 0o644)
 
 		select {
 		case <-changeCalled:
@@ -401,7 +402,7 @@ func Test_ConfigBuilder_Watch(t *testing.T) {
 			t.Errorf("initial Name = %q, want %q", cfg.Name, "initial")
 		}
 
-		os.WriteFile(cfgPath, []byte(`{"name":"updated","someMap":{"key":"new-value","added":"field"}}`), 0o644)
+		_ = os.WriteFile(cfgPath, []byte(`{"name":"updated","someMap":{"key":"new-value","added":"field"}}`), 0o644)
 
 		select {
 		case <-reloadComplete:
