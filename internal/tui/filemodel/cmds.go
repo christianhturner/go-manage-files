@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 )
 
 type changeDirMsg struct{ newDir string }
@@ -31,11 +31,10 @@ func (m Model) exitDir() tea.Cmd {
 
 func (m Model) enterDir() tea.Cmd {
 	return func() tea.Msg {
-		fileInfo := m.files[m.cursor]
+		fileInfo := m.files[m.list.GlobalIndex()]
 		if !fileInfo.IsDir {
 			return errMsg{err: fmt.Errorf("%s isn't a directory", fileInfo.Name)}
 		}
-		m = New(filepath.Join(m.cwd, fileInfo.Name))
-		return changeDirMsg{newDir: m.cwd}
+		return changeDirMsg{newDir: filepath.Join(m.cwd, fileInfo.Name)}
 	}
 }
