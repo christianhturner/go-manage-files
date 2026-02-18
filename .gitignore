@@ -32,3 +32,5 @@ Thumbs.db
 
 # Build directory
 .build/
+debug.log
+go-manage-files
