@@ -1,4 +1,4 @@
-.PHONY: help build clean test test-coverage test-coverage-html debug debug-tui install-tools lint lint-fix
+.PHONY: help build clean test test-coverage test-coverage-html debug debug-tui install-tools lint lint-fix hot-reload
 
 # Variables
 BINARY_NAME=mngfiles
@@ -65,3 +65,6 @@ install-tools: ## Install development tools (dlv, golangci-lint)
 	@echo "Installing golangci-lint..."
 	@curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $(shell go env GOPATH)/bin
 	@echo "Tools installed successfully"
+
+hot-reload: ## auto builds and auto reloads tui
+	@./scripts/hot-reload.sh

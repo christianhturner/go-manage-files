@@ -4,6 +4,8 @@
 
 <https://medium.com/@yashbatra11111/10-golang-tricks-that-made-me-a-10x-developer-ee4cd358048b>
 
+leg100.github.io/en/posts/building-bubbletea-programs/
+
 A command-line and TUI file manager written in Go with support for local file operations, SSH/SFTP server, and workspace management.
 
 ## Features
