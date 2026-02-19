@@ -3,17 +3,14 @@ package filepanes
 import (
 	"fmt"
 	"log"
-	"log/slog"
 	"os"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"time"
 
 	"go-manage-files/internal/fileops"
 
 	"charm.land/bubbles/v2/list"
-	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 )
 
@@ -33,10 +30,6 @@ func (i item) Title() string       { return i.title }
 func (i item) Description() string { return i.description }
 func (i item) FilterValue() string { return i.title }
 
-func (m Model) Init() tea.Cmd {
-	return nil
-}
-
 type Model struct {
 	cursor  int
 	index   int
@@ -55,6 +48,36 @@ type Object struct {
 	Path  string
 	IsDir bool
 	Info  fileops.FileInfo
+}
+
+func New(path string, focused bool) Model {
+	m := Model{
+		cursor:  0,
+		index:   0,
+		Path:    path,
+		Focused: focused,
+		Objects: getObjectsFromFileOpsList(path),
+		style:   docStyle,
+	}
+	m.style.Background()
+	m.list = list.New(convertFileEntriesToList(m.Objects), list.NewDefaultDelegate(), 0, 0)
+	m.RenderList()
+	return m
+}
+
+func (m *Model) GetLayer(x, y int) *lipgloss.Layer {
+	content := m.style.Render(m.list.View())
+	l := lipgloss.NewLayer(content).X(x).Y(y)
+	return l
+}
+
+func FilePanelSlice(paths []string) []Model {
+	res := make([]Model, len(paths))
+	for i := range paths {
+		focued := i == 0
+		res[i] = defaultFilePane(paths[i], focued)
+	}
+	return res
 }
 
 func (m *Model) GlobalIndex() int {
@@ -111,56 +134,6 @@ func convertFileEntriesToList(files []Object) []list.Item {
 		list = append(list, fileItem)
 	}
 	return list
-}
-
-func New(path string, focused bool) Model {
-	m := Model{
-		cursor:  0,
-		index:   0,
-		Path:    path,
-		Focused: focused,
-		Objects: getObjectsFromFileOpsList(path),
-		style:   docStyle,
-	}
-	m.list = list.New(convertFileEntriesToList(m.Objects), list.NewDefaultDelegate(), 0, 0)
-	m.RenderList()
-	return m
-}
-
-func (m *Model) UpdateListModel(newPath string) tea.Cmd {
-	m.Path = newPath
-	m.Objects = getObjectsFromFileOpsList(newPath)
-	cmd := m.list.SetItems(convertFileEntriesToList(m.Objects))
-	m.RenderList()
-	return cmd
-}
-
-func (m *Model) RenderList() {
-	h, v := m.style.GetFrameSize()
-	m.list.SetSize(m.list.Width()+h, m.list.Height()+v)
-	m.list.Title = m.Path
-}
-
-func (m *Model) GetLayer(x, y int) *lipgloss.Layer {
-	content := m.style.Render(m.list.View())
-	l := lipgloss.NewLayer(content).X(x).Y(y)
-	return l
-}
-
-func (m *Model) UpdateList(msg tea.Msg) tea.Cmd {
-	slog.Debug("UpdateList() called,", "msgType", reflect.TypeOf(msg))
-	var cmd tea.Cmd
-	m.list, cmd = m.list.Update(msg)
-	return cmd
-}
-
-func FilePanelSlice(paths []string) []Model {
-	res := make([]Model, len(paths))
-	for i := range paths {
-		focued := i == 0
-		res[i] = defaultFilePane(paths[i], focued)
-	}
-	return res
 }
 
 func defaultFilePane(path string, focused bool) Model {
