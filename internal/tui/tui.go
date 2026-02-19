@@ -18,7 +18,7 @@ func Run(dir string) error {
 		os.Exit(1)
 	}
 	defer f.Close()
-	p := tea.NewProgram(filemodel.New(dir))
+	p := tea.NewProgram(filemodel.New([]string{dir}, false))
 	_, err = p.Run()
 	return err
 }

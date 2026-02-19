@@ -19,22 +19,37 @@ func (m Model) Init() tea.Cmd {
 	return nil
 }
 
-func (m Model) exitDir() tea.Cmd {
+func (m *Model) processNewPane() tea.Cmd {
+	// perform actions to the model if needed
+	return nil
+}
+
+func (m *Model) exitDir() tea.Cmd {
 	return func() tea.Msg {
-		parentDir := filepath.Dir(m.cwd)
-		if parentDir == m.cwd {
+		// Bounds check in case panes changed
+		if m.focusedPane >= len(m.FilePanes) {
+			return errMsg{err: fmt.Errorf("invalid pane index")}
+		}
+		filePane := &m.FilePanes[m.focusedPane]
+		parentDir := filepath.Dir(filePane.Path)
+		if parentDir == filePane.Path {
 			return errMsg{err: fmt.Errorf("already at root directory")}
 		}
 		return changeDirMsg{newDir: parentDir}
 	}
 }
 
-func (m Model) enterDir() tea.Cmd {
+func (m *Model) enterDir() tea.Cmd {
 	return func() tea.Msg {
-		fileInfo := m.files[m.list.GlobalIndex()]
+		// Bounds check in case panes changed
+		if m.focusedPane >= len(m.FilePanes) {
+			return errMsg{err: fmt.Errorf("invalid pane index")}
+		}
+		filePane := &m.FilePanes[m.focusedPane]
+		fileInfo := filePane.Objects[filePane.GlobalIndex()]
 		if !fileInfo.IsDir {
 			return errMsg{err: fmt.Errorf("%s isn't a directory", fileInfo.Name)}
 		}
-		return changeDirMsg{newDir: filepath.Join(m.cwd, fileInfo.Name)}
+		return changeDirMsg{newDir: filepath.Join(filePane.Path, fileInfo.Name)}
 	}
 }
