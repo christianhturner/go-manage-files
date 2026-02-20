@@ -1,4 +1,4 @@
-package filemodel
+package filemanager
 
 import (
 	"fmt"
@@ -6,14 +6,6 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 )
-
-type ChangeDirMsg struct{ newDir string }
-
-func (d ChangeDirMsg) Cwd() string { return d.newDir }
-
-type ErrMsg struct{ err error }
-
-func (e ErrMsg) Error() string { return e.err.Error() }
 
 func (m Model) Init() tea.Cmd {
 	return nil

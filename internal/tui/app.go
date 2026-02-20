@@ -7,7 +7,7 @@ import (
 	"os"
 	"reflect"
 
-	"go-manage-files/internal/tui/filemodel"
+	"go-manage-files/internal/tui/components/filemanager"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -25,7 +25,7 @@ const (
 )
 
 type model struct {
-	fileModel  filemodel.Model
+	fileModel  filemanager.Model
 	panelFocus focusType
 }
 
@@ -53,7 +53,7 @@ func (m *model) Init() tea.Cmd {
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	slog.Debug("model.Update() called", "msgType", reflect.TypeOf(msg))
 	switch msg := msg.(type) {
-	case filemodel.ChangeDirMsg:
+	case filemanager.ChangeDirMsg:
 		log.Println("changeDirMsg received")
 		m.fileModel.UpdateFocusedListModel(msg.Cwd())
 		return m, nil
@@ -121,7 +121,7 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func InitialModel(panelPaths []string, showHidden bool) *model {
 	m := &model{
-		fileModel:  *filemodel.New(panelPaths, showHidden),
+		fileModel:  *filemanager.New(panelPaths, showHidden),
 		panelFocus: focusTypeFile,
 	}
 	return m

@@ -1,4 +1,4 @@
-package filepanes
+package panes
 
 import (
 	"fmt"
@@ -62,12 +62,6 @@ func New(path string, focused bool) Model {
 	m.list = list.New(convertFileEntriesToList(m.Objects), list.NewDefaultDelegate(), 0, 0)
 	m.RenderList()
 	return m
-}
-
-func (m *Model) GetLayer(x, y int) *lipgloss.Layer {
-	content := m.style.Render(m.list.View())
-	l := lipgloss.NewLayer(content).X(x).Y(y)
-	return l
 }
 
 func FilePanelSlice(paths []string) []Model {

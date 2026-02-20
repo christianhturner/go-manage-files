@@ -1,10 +1,10 @@
-package filemodel
+package filemanager
 
 import (
 	"fmt"
 	"os"
 
-	"go-manage-files/internal/tui/filepanes"
+	"go-manage-files/internal/tui/components/filemanager/panes"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -24,6 +24,6 @@ func (m *Model) CreateNewFilePane(dir string) (tea.Cmd, error) {
 		return nil, fmt.Errorf("cannot access dir : %s", dir)
 	}
 
-	m.FilePanes = append(m.FilePanes, filepanes.New(dir, false))
+	m.FilePanes = append(m.FilePanes, panes.New(dir, false))
 	return m.ProcessNewPane(), nil
 }

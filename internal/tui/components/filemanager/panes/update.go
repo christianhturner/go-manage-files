@@ -1,4 +1,4 @@
-package filepanes
+package panes
 
 import (
 	"log/slog"

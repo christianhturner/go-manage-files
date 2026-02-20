@@ -1,9 +1,9 @@
-package filemodel
+package filemanager
 
 import (
 	"fmt"
 
-	"go-manage-files/internal/tui/filepanes"
+	"go-manage-files/internal/tui/components/filemanager/panes"
 )
 
 const (
@@ -11,7 +11,7 @@ const (
 )
 
 type Model struct {
-	FilePanes    []filepanes.Model
+	FilePanes    []panes.Model
 	MaxFilePanel int
 	focusedPane  int
 	width        int
@@ -35,7 +35,7 @@ func (m *Model) adjustPaneSize() {
 	}
 }
 
-func (m *Model) GetFocusedPane() *filepanes.Model {
+func (m *Model) GetFocusedPane() *panes.Model {
 	return &m.FilePanes[m.focusedPane]
 }
 
@@ -95,10 +95,10 @@ func (m *Model) SetPaneFocus(i int) error {
 
 func New(panelPaths []string, showHidden bool) *Model {
 	m := &Model{
-		FilePanes:    make([]filepanes.Model, MaxFilePanel),
+		FilePanes:    make([]panes.Model, MaxFilePanel),
 		MaxFilePanel: MaxFilePanel,
 	}
-	m.FilePanes = filepanes.FilePanelSlice(panelPaths)
+	m.FilePanes = panes.FilePanelSlice(panelPaths)
 	return m
 }
 
