@@ -59,7 +59,6 @@ func New(path string, focused bool) Model {
 		Objects: getObjectsFromFileOpsList(path),
 		style:   docStyle,
 	}
-	m.style.Background()
 	m.list = list.New(convertFileEntriesToList(m.Objects), list.NewDefaultDelegate(), 0, 0)
 	m.RenderList()
 	return m
