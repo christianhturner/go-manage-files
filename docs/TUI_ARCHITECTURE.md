@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document outlines the architectural decisions and project structure for the mngfiles TUI application, built with Bubble Tea v2. The structure follows idiomatic Go patterns while adapting best practices from successful Bubble Tea projects.
+This document outlines the project structure, and rough outline for "architecture" using Bubble Tea for the go-manage-files TUI application. Bubble Tea is a really solid framework, but wasn't initially intuitive for me, coming from other frameworks. This overview aims to help bridge any gaps.
 
 > **Note:** This project uses Bubble Tea v2, which includes significant API changes from v1. Key differences are documented throughout.
 
@@ -11,6 +11,7 @@ This document outlines the architectural decisions and project structure for the
 ### View Method Returns `tea.View`
 
 **v1:**
+
 ```go
 func (m Model) View() string {
     return "Hello, World!"
@@ -18,6 +19,7 @@ func (m Model) View() string {
 ```
 
 **v2:**
+
 ```go
 func (m Model) View() tea.View {
     return tea.View{
@@ -26,7 +28,7 @@ func (m Model) View() tea.View {
 }
 ```
 
-The `tea.View` struct provides additional rendering control and metadata beyond just the string content.
+The `tea.View` struct provides additional rendering control and metadata beyond just the string content, and makes the UI framework more inherently declarative.
 
 ### Layer-Based Rendering
 
@@ -49,9 +51,11 @@ This is particularly useful for modals, overlays, and multi-pane layouts.
 
 Window size messages are now handled more explicitly with `tea.WindowSizeMsg` providing width and height that should be propagated to child components.
 
-## Research Summary
+## Research and Inspiration
 
-### Analyzed Projects
+To better understand how other projects are using bubble tea effectively, below are a handful of projects that most inspired this projects approach to organizing the project and patterns you'll likely see throughout. Immense gratitude to the hard work by the developers associated with these projects.
+
+### Projects that inspired this one
 
 1. **Glow** (charmbracelet/glow) - Markdown renderer
    - Structure: Flat with `ui/` directory for TUI components
@@ -79,6 +83,7 @@ go-manage-files/
 ├── cmd/                          # CLI commands (Cobra)
 ├── internal/
 │   ├── fileops/                  # File operation business logic
+│   ├── components/               # Stand-alone components for CLI
 │   ├── config/                   # Configuration management
 │   ├── sync/                     # Sync protocol and watchers
 │   ├── server/                   # SSH/SFTP server
@@ -119,12 +124,14 @@ go-manage-files/
 ### 1. Application Layer (`internal/tui/`)
 
 The root TUI package manages:
+
 - **Application state** - Top-level model containing all components
 - **Event routing** - Distributing messages to appropriate components
 - **Layer composition** - Coordinating layout and rendering with v2 layers
 - **Global keybindings** - Application-wide keyboard shortcuts
 
 **Files:**
+
 - `app.go` - Main application model implementing `tea.Model`
 - `canvas.go` - Layout calculation and layer composition utilities
 - `messages.go` - Application-level message types
@@ -132,12 +139,14 @@ The root TUI package manages:
 ### 2. Component Layer (`internal/tui/components/`)
 
 Each component is a self-contained Bubble Tea model with:
+
 - **Isolated state** - Component-specific data and configuration
 - **Message handling** - Component-specific update logic
 - **View rendering** - Component-specific view logic returning `tea.View`
 - **Commands** - Async operations returning messages
 
 **Component Structure (v2):**
+
 ```go
 // model.go - State and initialization
 type Model struct {
@@ -193,11 +202,13 @@ Back to App.Update()
 ### 4. Component Communication
 
 Components communicate through:
+
 1. **Bubble Tea messages** - Type-safe message passing
 2. **Parent-child relationships** - Parent manages child state
 3. **Shared state** - Via application model when necessary
 
 Example:
+
 ```go
 // Component emits message
 type FileSelectedMsg struct {
@@ -214,12 +225,14 @@ case FileSelectedMsg:
 ### File Manager Component (`components/filemanager/`)
 
 Manages multiple file panes with:
+
 - **Multi-pane support** - Split view functionality using layers
 - **Focus management** - Track and switch between panes
 - **Directory navigation** - Enter/exit directories
 - **Size calculation** - Responsive pane sizing with WindowSizeMsg
 
 **Nested Panes** (`components/filemanager/panes/`)
+
 - Individual file list rendering
 - File selection and cursor management
 - Directory content loading
@@ -229,12 +242,14 @@ Manages multiple file panes with:
 #### Modal Component (`components/modal/`)
 
 Overlay dialogs using v2 layers for:
+
 - **Info modals** - Display messages to user
 - **Confirm modals** - Yes/no confirmations
 - **Input modals** - Text input (create file/folder, rename, etc.)
 - **Progress modals** - Long-running operations
 
 **Layer-based rendering:**
+
 ```go
 func (m Modal) View() tea.View {
     return tea.View{
@@ -252,6 +267,7 @@ func (m Modal) View() tea.View {
 #### Status Bar Component (`components/statusbar/`)
 
 Bottom bar displaying:
+
 - Current path
 - File count
 - Selected items
@@ -262,9 +278,6 @@ Bottom bar displaying:
 
 ### Why `components/` instead of flat structure?
 
-**Chosen:** Nested `components/` directory
-
-**Rationale:**
 - Clear separation between app logic and UI components
 - Easier to locate component-related files
 - Scales better as components grow
@@ -272,9 +285,6 @@ Bottom bar displaying:
 
 ### Why separate `model.go`, `update.go`, `view.go`?
 
-**Chosen:** Split files by Bubble Tea interface methods
-
-**Rationale:**
 - Follows Elm Architecture principles
 - Each file has single responsibility
 - Easier to navigate large components
@@ -282,9 +292,6 @@ Bottom bar displaying:
 
 ### Why `messages.go` per component?
 
-**Chosen:** Component-specific message files
-
-**Rationale:**
 - Messages are part of component's public API
 - Easy to discover available messages
 - Prevents message type conflicts
@@ -292,9 +299,6 @@ Bottom bar displaying:
 
 ### Why `commands.go` separate from `update.go`?
 
-**Chosen:** Separate file for command functions
-
-**Rationale:**
 - Commands are often complex async operations
 - Keeps update logic focused on state transitions
 - Easier to test commands independently
@@ -415,7 +419,7 @@ func (m Model) View() tea.View {
     view := tea.View{
         Body: m.renderMainContent(),
     }
-    
+
     if m.modalVisible {
         view.Layers = []tea.Layer{
             {
@@ -425,50 +429,45 @@ func (m Model) View() tea.View {
             },
         }
     }
-    
+
     return view
 }
 ```
 
 ## Testing Strategy
 
+Bubble tea provides a testing framework which is detailed here in their [blog post](https://charm.land/blog/teatest/), and a good example of implementing tests for a component can be found [here](https://leg100.github.io/en/posts/building-bubbletea-programs/#9-use-teatest-for-end-to-end-tests).
+
 ### Unit Tests
+
 - Test state transitions in `update.go`
 - Test command functions return correct messages
 - Test view rendering with different states
 - Test WindowSizeMsg handling
 
 ### Integration Tests
+
 - Test component message flow
 - Test parent-child communication
 - Test keyboard navigation
 - Test layer composition
-
-## Migration Path
-
-Current structure → Target structure:
-
-1. ✅ Create `internal/tui/app.go` with main model
-2. ✅ Move `filemodel/` → `components/filemanager/`
-3. ✅ Move `filepanes/` → `components/filemanager/panes/`
-4. ⏳ Create `components/modal/` (when needed)
-5. ⏳ Create `components/statusbar/` (when needed)
-6. ⏳ Create `styles/` for shared styling
 
 ## Bubble Tea v2 Migration Notes
 
 If migrating from v1 to v2:
 
 1. **Update View signatures:**
+
    ```go
    // v1
    func (m Model) View() string
-   
+
    // v2
    func (m Model) View() tea.View
    ```
 
 2. **Store dimensions in model:**
+
    ```go
    type Model struct {
        width, height int
@@ -476,6 +475,7 @@ If migrating from v1 to v2:
    ```
 
 3. **Handle WindowSizeMsg:**
+
    ```go
    case tea.WindowSizeMsg:
        m.width = msg.Width
@@ -483,6 +483,7 @@ If migrating from v1 to v2:
    ```
 
 4. **Use layers for overlays:**
+
    ```go
    return tea.View{
        Body: mainContent,
@@ -503,6 +504,7 @@ If migrating from v1 to v2:
 ## Conclusion
 
 This architecture balances:
+
 - **Simplicity** - Flat where possible, nested where beneficial
 - **Scalability** - Easy to add new components
 - **Maintainability** - Clear organization and conventions
