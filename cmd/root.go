@@ -56,9 +56,11 @@ func init() {
 		userConfigDir = configDir
 	}
 
-	configPath := filepath.Join(userConfigDir, "go-manage-files", "config.json")
 	configDir := filepath.Join(userConfigDir, "go-manage-files")
-	if err := os.MkdirAll(configDir, 0o755); err != nil {
+	configPath := filepath.Join(configDir, "config.json")
+	stylesDir := filepath.Join(configDir, "styles")
+	
+	if err := os.MkdirAll(stylesDir, 0o755); err != nil {
 		fmt.Printf("error creating directories: %v", err)
 		os.Exit(1)
 	}

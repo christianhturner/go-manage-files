@@ -150,12 +150,13 @@ func Load[T Config](cfg T) error {
 }
 
 type builder[T Config] struct {
-	cfg          T
-	filepath     string
-	envPrefix    string
-	automaticEnv bool
-	watchConfig  bool
-	onChangeFunc func()
+	cfg            T
+	filepath       string
+	envPrefix      string
+	automaticEnv   bool
+	watchConfig    bool
+	errIfNotExists bool
+	onChangeFunc   func()
 }
 
 // NewBuilder creates a new builder for initializing a config file.
@@ -174,7 +175,7 @@ type builder[T Config] struct {
 //	    WithFile("/path/to/config.json").
 //	    Build()
 func NewBuilder[T Config](cfg T) *builder[T] {
-	return &builder[T]{cfg: cfg}
+	return &builder[T]{cfg: cfg, errIfNotExists: false}
 }
 
 // WithFile sets the config file path including extension.
@@ -237,6 +238,11 @@ func (b *builder[T]) WithWatch(onChange func()) *builder[T] {
 	return b
 }
 
+func (b *builder[T]) WithErrIfNoExists() *builder[T] {
+	b.errIfNotExists = true
+	return b
+}
+
 // Build initializes the config by either loading an existing file or creating a new one.
 //
 // Behavior:
@@ -272,6 +278,9 @@ func (b *builder[T]) Build() error {
 	} else if !os.IsNotExist(err) {
 		return fmt.Errorf("failed to access config file: %w", err)
 	} else {
+		if b.errIfNotExists {
+			return fmt.Errorf("config file %s doesn't exists; err if not exists enabled: %w", b.filepath, err)
+		}
 		data, err := marshalConfig(b.cfg)
 		if err != nil {
 			return fmt.Errorf("failed to marshal config: %w", err)
